@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Pixel Cat</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 350px; height: 350px;
+      overflow: hidden;
+      background: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #app {
+      width: 350px; height: 350px;
+      position: relative;
+    }
+    #catCanvas {
+      position: absolute;
+      left: 0; top: 0;
+      cursor: grab;
+      image-rendering: pixelated;
+    }
+    #catCanvas.dragging { cursor: grabbing; }
+
+    /* Floating UI elements */
+    #timerDisplay {
+      position: absolute;
+      top: 8px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      border: 2px solid #333;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+      display: none;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 #aaa;
+    }
+    #timerDisplay.visible { display: block; }
+
+    #speechBubble {
+      position: absolute;
+      background: white;
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #333;
+      max-width: 180px;
+      display: none;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 #aaa;
+      word-wrap: break-word;
+    }
+    #speechBubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px; left: 20px;
+      border: 5px solid transparent;
+      border-top-color: #333;
+    }
+    #speechBubble::before {
+      content: '';
+      position: absolute;
+      bottom: -7px; left: 21px;
+      border: 4px solid transparent;
+      border-top-color: white;
+      z-index: 1;
+    }
+    #speechBubble.visible { display: block; }
+
+    #pinnedMsg {
+      position: absolute;
+      top: 4px; left: 4px; right: 4px;
+      background: rgba(255, 248, 200, 0.95);
+      border: 2px solid #f0c040;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      color: #555;
+      display: none;
+      pointer-events: none;
+      text-align: center;
+    }
+    #pinnedMsg.visible { display: block; }
+
+    /* Context menu */
+    #ctxMenu {
+      position: absolute;
+      background: white;
+      border: 2px solid #333;
+      border-radius: 6px;
+      padding: 4px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      display: none;
+      z-index: 100;
+      min-width: 140px;
+      box-shadow: 3px 3px 0 #aaa;
+    }
+    #ctxMenu.visible { display: block; }
+    #ctxMenu div {
+      padding: 6px 14px;
+      cursor: pointer;
+      color: #333;
+    }
+    #ctxMenu div:hover { background: #f0f0f0; }
+    #ctxMenu hr { border: none; border-top: 1px solid #ddd; margin: 3px 0; }
+
+    /* Quick-colour popup (double-click) */
+    #colorPopup {
+      position: absolute;
+      background: #fff;
+      border: 2.5px solid #333;
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #333;
+      display: none;
+      z-index: 200;
+      width: 200px;
+      box-shadow: 3px 3px 0 #bbb;
+    }
+    #colorPopup.visible { display: block; }
+    #colorPopup h3 {
+      font-size: 12px;
+      margin-bottom: 8px;
+      text-align: center;
+      color: #f4a261;
+      letter-spacing: 0.5px;
+    }
+    .cp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .cp-row label { flex: 1; font-size: 11px; }
+    .cp-row input[type=color] {
+      width: 44px; height: 26px;
+      border: 1.5px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 1px;
+    }
+    #cpSave {
+      width: 100%;
+      margin-top: 4px;
+      padding: 5px;
+      background: #f4a261;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #cpSave:hover { background: #e07a40; }
+    #cpClose {
+      position: absolute;
+      top: 6px; right: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1;
+    }
+    #cpClose:hover { color: #555; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="catCanvas" width="350" height="350"></canvas>
+  <div id="timerDisplay">🍅 25:00</div>
+  <div id="speechBubble"></div>
+  <div id="pinnedMsg"></div>
+  <div id="ctxMenu">
+    <div id="ctxWander">🐾 Wander Desktop</div>
+    <div id="ctxStayHere">🏠 Stay Here</div>
+    <div id="ctxPomodoro">🍅 Start Pomodoro</div>
+    <div id="ctxStretch">🐱 Stretch Break</div>
+    <hr>
+    <div id="ctxSettings">⚙️ Settings</div>
+    <div id="ctxQuit">❌ Quit</div>
+  </div>
+
+  <!-- Quick colour picker (double-click the cat) -->
+  <div id="colorPopup">
+    <span id="cpClose">✕</span>
+    <h3>🎨 Quick Colours</h3>
+    <div class="cp-row">
+      <label>Fur</label>
+      <input type="color" id="cpFur" value="#f4a261">
+    </div>
+    <div class="cp-row">
+      <label>Pattern</label>
+      <input type="color" id="cpPattern" value="#e76f51">
+    </div>
+    <div class="cp-row">
+      <label>Eyes</label>
+      <input type="color" id="cpEyes" value="#2ecc71">
+    </div>
+    <button id="cpSave">Apply ✓</button>
+  </div>
+</div>
+<script src="cat.js"></script>
+</body>
+</html>

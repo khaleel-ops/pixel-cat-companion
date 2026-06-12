@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Pixel Cat Settings</title>
+  <style>
+    :root {
+      --accent: #f4a261;
+      --bg: #fff8f0;
+      --card: #fff;
+      --border: #e0d4c0;
+      --text: #3d2b1f;
+      --sub: #8a7060;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Courier New', monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--sub);
+      font-size: 11px;
+      margin-bottom: 20px;
+    }
+    .section {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .section h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--sub);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    label { flex: 1; color: var(--text); }
+    input[type=text], input[type=number], select {
+      flex: 0 0 140px;
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input[type=color] {
+      flex: 0 0 50px;
+      height: 30px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    input[type=range] {
+      flex: 0 0 120px;
+    }
+    input[type=checkbox] {
+      width: 16px; height: 16px;
+      cursor: pointer;
+    }
+    .preview-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    #previewCanvas {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #f0ece8;
+      image-rendering: pixelated;
+    }
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pattern-btn {
+      padding: 6px 4px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 10px;
+      background: var(--bg);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pattern-btn.selected {
+      border-color: var(--accent);
+      background: #fff3e0;
+    }
+    .pattern-btn .icon { font-size: 18px; display: block; margin-bottom: 2px; }
+    button.save-btn {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+    button.save-btn:hover { background: #e07a40; }
+    .range-val {
+      flex: 0 0 36px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .tag {
+      display: inline-block;
+      background: #fff3e0;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10px;
+      color: var(--accent);
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+<h1>🐱 Pixel Cat Companion</h1>
+<p class="subtitle">Customize your desktop companion</p>
+
+<!-- Live preview -->
+<div class="preview-row">
+  <canvas id="previewCanvas" width="160" height="160"></canvas>
+</div>
+
+<div class="section">
+  <h2>Personalization</h2>
+  <div class="row">
+    <label>Your name</label>
+    <input type="text" id="userName" placeholder="e.g. Alex" maxlength="20">
+  </div>
+  <div class="row">
+    <label>Cat name</label>
+    <input type="text" id="catName" placeholder="e.g. Mochi" maxlength="20">
+  </div>
+  <div class="row">
+    <label>Pinned note</label>
+    <input type="text" id="pinnedMessage" placeholder="Always visible above cat" maxlength="60">
+  </div>
+</div>
+
+<div class="section">
+  <h2>Appearance</h2>
+  <div class="row">
+    <label>Fur color</label>
+    <input type="color" id="catColor" value="#f4a261">
+  </div>
+  <div class="row">
+    <label>Pattern color</label>
+    <input type="color" id="patternColor" value="#e76f51">
+  </div>
+  <div class="row">
+    <label>Eye color</label>
+    <input type="color" id="eyeColor" value="#2ecc71">
+  </div>
+  <div class="row">
+    <label>Scale <span class="tag">zoom</span></label>
+    <input type="range" id="scale" min="1" max="3" step="0.5" value="2">
+    <span class="range-val" id="scaleVal">2×</span>
+  </div>
+  <div style="margin-top:10px">
+    <label style="display:block; margin-bottom:6px; color:var(--sub); font-size:11px; text-transform:uppercase; letter-spacing:1px">Pattern</label>
+    <div class="pattern-grid" id="patternGrid">
+      <div class="pattern-btn selected" data-value="stripes"><span class="icon">🐯</span>Stripes</div>
+      <div class="pattern-btn" data-value="spots"><span class="icon">🐆</span>Spots</div>
+      <div class="pattern-btn" data-value="tuxedo"><span class="icon">🤵</span>Tuxedo</div>
+      <div class="pattern-btn" data-value="calico"><span class="icon">🎨</span>Calico</div>
+      <div class="pattern-btn" data-value="solid"><span class="icon">⬛</span>Solid</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Productivity</h2>
+  <div class="row">
+    <label>Pomodoro work (min)</label>
+    <input type="number" id="pomodoroWork" min="1" max="90" value="25" style="flex:0 0 60px">
+  </div>
+  <div class="row">
+    <label>Pomodoro break (min)</label>
+    <input type="number" id="pomodoroBreak" min="1" max="30" value="5" style="flex:0 0 60px">
+  </div>
+  <div class="row">
+    <label>Stretch reminder</label>
+    <input type="checkbox" id="stretchEnabled" checked>
+  </div>
+  <div class="row">
+    <label>Stretch interval (min)</label>
+    <input type="number" id="stretchInterval" min="10" max="120" value="45" style="flex:0 0 60px">
+  </div>
+</div>
+
+<div class="section">
+  <h2>Behaviour</h2>
+  <div class="row">
+    <label>Sensitivity</label>
+    <input type="range" id="sensitivity" min="0.3" max="2" step="0.1" value="1">
+    <span class="range-val" id="sensitivityVal">1.0</span>
+  </div>
+  <div class="row">
+    <label>Sound effects</label>
+    <input type="checkbox" id="soundEnabled" checked>
+  </div>
+</div>
+
+<button class="save-btn" id="saveBtn">Save & Apply ✓</button>
+
+<script src="settings.js"></script>
+</body>
+</html>
